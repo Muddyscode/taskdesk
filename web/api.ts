@@ -449,6 +449,8 @@ export function fitQuery(text: string, keep: 'start' | 'end', max = 4000): strin
   while (t && encodeURIComponent(t).length > max) {
     const n = Math.floor(t.length * 0.8);
     t = keep === 'end' ? t.slice(t.length - n) : t.slice(0, n);
+    // A cut through an emoji leaves half of it, and encodeURIComponent throws on a half ("URI malformed").
+    t = keep === 'end' ? t.replace(/^[\uDC00-\uDFFF]/, '') : t.replace(/[\uD800-\uDBFF]$/, '');
   }
   return t;
 }
