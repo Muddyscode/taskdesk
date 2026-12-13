@@ -45,6 +45,25 @@ test('exactly the cap is not over it', () => {
   assert.equal(out.text, '12345678');
 });
 
+test('a letter split between two chunks comes out whole', () => {
+  const c = endless();
+  const out = capOutput(c, [c.stdout, c.stderr], 1024);
+  const text = Buffer.from('Summary — Jürgen 👍');
+  c.stdout.write(text.subarray(0, 9)); // ends inside the dash
+  c.stderr.write('!'); // the other stream does not get the half letter
+  c.stdout.write(text.subarray(9, 21)); // ends inside the emoji
+  c.stdout.write(text.subarray(21));
+  assert.equal(out.text, 'Summary !— Jürgen 👍');
+});
+
+test('a letter cut off at the cap is left out, not shown as a broken character', () => {
+  const c = endless();
+  const out = capOutput(c, [c.stdout], 6);
+  c.stdout.write('abcde—f'); // the dash is bytes 6 to 8
+  assert.equal(out.over, true);
+  assert.equal(out.text, 'abcde');
+});
+
 test('a real process that prints without end is ended', async () => {
   const child = spawn('yes', [], { stdio: ['ignore', 'pipe', 'ignore'] });
   const out = capOutput(child, [child.stdout], 1024 * 1024);
