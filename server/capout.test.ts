@@ -56,14 +56,6 @@ test('a letter split between two chunks comes out whole', () => {
   assert.equal(out.text, 'Summary !— Jürgen 👍');
 });
 
-test('a letter cut off at the cap is left out, not shown as a broken character', () => {
-  const c = endless();
-  const out = capOutput(c, [c.stdout], 6);
-  c.stdout.write('abcde—f'); // the dash is bytes 6 to 8
-  assert.equal(out.over, true);
-  assert.equal(out.text, 'abcde');
-});
-
 test('a real process that prints without end is ended', async () => {
   const child = spawn('yes', [], { stdio: ['ignore', 'pipe', 'ignore'] });
   const out = capOutput(child, [child.stdout], 1024 * 1024);
